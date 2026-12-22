@@ -27,7 +27,7 @@
 
 ## What's new in 2
 
-EtsNowPlaying 2 is rebuilt on [CoachNowPlaying](https://github.com/videtess/CoachNowPlaying) by videtess, which was
+EtsNowPlaying 2 is rebuilt on [CoachNowPlaying](https://github.com/KoJesko/CoachNowPlaying) by videtess, which was
 itself split off EtsNowPlaying 1.1.4. EtsNowPlaying 1.x redirected the GPS texture inside the game's code. 2.x doesn't touch game code:
 
 - **Lit like the rest of the dashboard.** With a CarPlay mod the picture is drawn by the game's own UI, like every other
@@ -79,7 +79,7 @@ the game's own screen shows while you reverse.
 | You drive | Use | What you get |
 |---|---|---|
 | **ETS2 trucks** | Workshop mod [**[Trucks] Car Play**](https://steamcommunity.com/sharedfiles/filedetails/?id=3839757500) by dias | CarPlay-style screen: map with now-playing bar, music page, arrival time as a clock time, speed limit sign |
-| **ETS2 coaches** | [**[Coaches] Car Play**](https://steamcommunity.com/sharedfiles/filedetails/?id=3838630540) with [CoachNowPlaying](https://github.com/videtess/CoachNowPlaying) (or with EtsNowPlaying, without the coach extras) | The same, plus passenger TV and announcements with CoachNowPlaying |
+| **ETS2 coaches** | [**[Coaches] Car Play**](https://steamcommunity.com/sharedfiles/filedetails/?id=3838630540) with [CoachNowPlaying](https://github.com/KoJesko/CoachNowPlaying) (or with EtsNowPlaying, without the coach extras) | The same, plus passenger TV and announcements with CoachNowPlaying |
 | **ATS Road Trip cars** | **EtsNowPlaying Road Trip screens**, made by `tools/gen_roadtrip_mod.py` (see [Install](#install)) | Now-playing bar on the car's map page, music page, park camera unchanged |
 | **Anything else** (ATS trucks, TruckersMP, other mods) | Nothing extra | The picture on the game's own cab screen, fitted to the display and clickable |
 
