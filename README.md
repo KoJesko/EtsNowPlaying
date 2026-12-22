@@ -194,8 +194,8 @@ picture took (`SCREEN` lines for a CarPlay mod, `TAKEOVER` lines for the cab scr
 EtsNowPlaying 2 is built on [CoachNowPlaying's Linux branch](https://github.com/KoJesko/CoachNowPlaying/tree/linux) and
 developed here, on the `linux` branch (the default). CoachNowPlaying keeps a copy as its branch
 [`etsnowplaying`](https://github.com/KoJesko/CoachNowPlaying/tree/etsnowplaying), updated from here every hour: commit
-here, not there. CoachNowPlaying fixes come in with a plain `git merge` of its `linux` branch. The `main` branch is
-still the original EtsNowPlaying 1.x by jxhnch.
+here, not there. CoachNowPlaying fixes come in with a plain `git merge` of its `linux` branch. The original
+EtsNowPlaying 1.x is in [jxhnch's repository](https://github.com/jxhnch/EtsNowPlaying).
 
 ## Build it yourself
 

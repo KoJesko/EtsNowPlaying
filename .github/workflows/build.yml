@@ -7,7 +7,7 @@ name: Build
 
 on:
   push:
-    branches: [linux, main]
+    branches: [linux]
   pull_request:
   workflow_dispatch:
 
