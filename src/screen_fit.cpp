@@ -655,7 +655,10 @@ Geometry Analyze(ID3D11DeviceContext* ctx, UINT indexCount, UINT startIndex, INT
     } else {
         Logf("FIT input layout %p was created before the plugin started, guessing the vertex format (stride %u)",
              static_cast<void*>(layout), strides[0]);
-        if (!loadSlot(0) || !GuessLayout(unique, minV, Source{&slotBytes[0], strides[0]}, chosen)) {
+        // Four corners: the takeover's 2D quad first. The mesh guess accepts wrong formats on so few points: the RAM 1500's
+        // 560 x 711 pixel quad also fits as half floats (560 = 0, 4.0469), which gave neither position nor orientation.
+        const bool loaded = loadSlot(0), corners = unique.size() == 4;
+        if (!loaded || corners || !GuessLayout(unique, minV, Source{&slotBytes[0], strides[0]}, chosen)) {
             int rtW = 0, rtH = 0;
             ID3D11RenderTargetView* rtv = nullptr;
             ctx->OMGetRenderTargets(1, &rtv, nullptr);
@@ -678,9 +681,11 @@ Geometry Analyze(ID3D11DeviceContext* ctx, UINT indexCount, UINT startIndex, INT
                 std::lock_guard<std::mutex> lock(g_mx);
                 quad = AnalyzeUiQuad(slotBytes[0], strides[0], unique, minV, rtW, rtH, g);
             }
-            if (!quad) Logf("FIT could not work out the vertex format");
-            cleanup();
-            return g;
+            if (quad || !loaded || !corners || !GuessLayout(unique, minV, Source{&slotBytes[0], strides[0]}, chosen)) {
+                if (!quad) Logf("FIT could not work out the vertex format");
+                cleanup();
+                return g;
+            }
         }
         Logf("FIT guessed: position format %d at offset %u, texcoord format %d at offset %u", static_cast<int>(chosen.posFormat),
              chosen.posOffset, static_cast<int>(chosen.uvFormat), chosen.uvOffset);

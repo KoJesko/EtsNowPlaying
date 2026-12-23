@@ -177,6 +177,7 @@ private:
     void DrawIdle(double t);
     void DrawTrip();
     void DrawMapBar(const RadioSnapshot* radio, const MediaSnapshot* media);
+    void DrawMapLimit(float right, float bottom);
     void CopyOut();
 
 public:
@@ -780,6 +781,37 @@ void Renderer::DrawTrip() {
     }
 }
 
+// Full-screen map page: the vehicle's own speed limit sign is under it with the rest of its interface, so ours stands above
+// the bar, its bottom right corner at (right, bottom). ETS2: round, km/h. ATS: the US sign, mph. No limit known = no sign.
+void Renderer::DrawMapLimit(float right, float bottom) {
+    const float limit = EtaGetTrip().speedLimit;
+    if (limit < 0.5f) return;
+    static const bool ats = GetModuleHandleW(L"amtrucks.exe") != nullptr;
+    wchar_t buf[16];
+    swprintf(buf, 16, L"%d", static_cast<int>(std::lround(limit * (ats ? 2.23694f : 3.6f))));
+    if (ats) {
+        const float w = 72, h = 90, x = right - w, y = bottom - h;
+        Fill(D2D1::RoundedRect(D2D1::RectF(x, y, right, bottom), 9, 9), Rgb(0.95f, 0.95f, 0.96f));
+        brush_->SetColor(Rgb(0.08f, 0.08f, 0.1f));
+        rt_->DrawRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(x + 4, y + 4, right - 4, bottom - 4), 6, 6), brush_.Get(), 2.5f);
+        Text(L"SPEED", x, y + 9, w, 17, 13, DWRITE_FONT_WEIGHT_BOLD, Rgb(0.08f, 0.08f, 0.1f), false,
+             DWRITE_TEXT_ALIGNMENT_CENTER);
+        Text(L"LIMIT", x, y + 23, w, 17, 13, DWRITE_FONT_WEIGHT_BOLD, Rgb(0.08f, 0.08f, 0.1f), false,
+             DWRITE_TEXT_ALIGNMENT_CENTER);
+        Text(buf, x, y + 38, w, 46, 38, DWRITE_FONT_WEIGHT_BOLD, Rgb(0.08f, 0.08f, 0.1f), false,
+             DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+        return;
+    }
+    const float rad = 42;
+    const D2D1_POINT_2F c = D2D1::Point2F(right - rad, bottom - rad);
+    brush_->SetColor(Rgb(0.95f, 0.95f, 0.96f));
+    rt_->FillEllipse(D2D1::Ellipse(c, rad, rad), brush_.Get());
+    brush_->SetColor(Rgb(0.80f, 0.12f, 0.12f));
+    rt_->DrawEllipse(D2D1::Ellipse(c, rad - 4.5f, rad - 4.5f), brush_.Get(), 8);
+    Text(buf, c.x - rad, c.y - 24, 2 * rad, 48, limit * 3.6f >= 99.5f ? 29.0f : 36.0f, DWRITE_FONT_WEIGHT_BOLD,
+         Rgb(0.08f, 0.08f, 0.1f), false, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+}
+
 // Map page (GPS takeover): the game's map stays, only this bar along the bottom is ours. It is opaque (it replaces the
 // map's pixels there) and its rectangle in texture pixels goes with the frame. On a full-screen map page (fs_) the
 // whole frame goes over the map with its transparency, and with nothing playing a small clock stays in the corner, as
@@ -845,6 +877,7 @@ void Renderer::DrawMapBar(const RadioSnapshot* radio, const MediaSnapshot* media
         Text(Clock(), x1 - 150, y0 + 20, 128, 38, 26, DWRITE_FONT_WEIGHT_NORMAL, Rgb(1, 1, 1, 0.85f), false,
              DWRITE_TEXT_ALIGNMENT_TRAILING);
     }
+    if (fs_[0] > 0) DrawMapLimit(x1, y0 - 12);
     rt_->SetTransform(drawTransform_);
     // The bar's rectangle in texture pixels (the transform may rotate or mirror it).
     float xs[4], ys[4];

@@ -1626,7 +1626,10 @@ bool ScreenDrawHidden(ID3D11DeviceContext* ctx, UINT start, INT base) {
     if (ql.ok && d.px1 > d.px0) {
         const int n = static_cast<int>(g_draws.size());
         if (n > g_vehicleDisplays.load(std::memory_order_relaxed)) g_vehicleDisplays.store(n, std::memory_order_relaxed);
-        g_phoneOnly.store(g_vehicleDisplays.load(std::memory_order_relaxed) == 1 && d.rtH > d.rtW, std::memory_order_relaxed);
+        // (Not the full-screen cars: the RAM 1500's one portrait screen is built in and has the pages.)
+        g_phoneOnly.store(g_vehicleDisplays.load(std::memory_order_relaxed) == 1 && d.rtH > d.rtW &&
+                              g_fsAspect.load(std::memory_order_relaxed) <= 0.0f,
+                          std::memory_order_relaxed);
         if (g_phoneOnly.load(std::memory_order_relaxed)) {
             // Phone mount: the Infotainment button switches it between CarPlay and the game's picture (see
             // OnScreenCameBack), so the press is watched on this display whatever it shows. (One-screen trucks are
