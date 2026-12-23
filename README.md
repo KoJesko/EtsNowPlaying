@@ -7,12 +7,12 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/games-ETS2%20%7C%20ATS-1a2133?style=flat-square" alt="Games: ETS2 and ATS">
-  <img src="https://img.shields.io/badge/version-2.0.0-c9484f?style=flat-square" alt="Version 2.0.0">
+  <img src="https://img.shields.io/badge/version-2.0.1-c9484f?style=flat-square" alt="Version 2.0.1">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1a2133?style=flat-square" alt="License: MIT"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/KoJesko/EtsNowPlaying/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/Download-2.0.0-c9484f?style=for-the-badge" alt="Download EtsNowPlaying 2.0.0"></a>
+  <a href="https://github.com/KoJesko/EtsNowPlaying/releases/tag/v2.0.1"><img src="https://img.shields.io/badge/Download-2.0.1-c9484f?style=for-the-badge" alt="Download EtsNowPlaying 2.0.1"></a>
 </p>
 
 <p align="center">
@@ -89,7 +89,7 @@ screen (`gps_takeover=auto`).
 ## Install
 
 1. Close the game.
-2. Download **`EtsNowPlaying-2.0.0-windows.zip`** from the [release](https://github.com/KoJesko/EtsNowPlaying/releases/tag/v2.0.0)
+2. Download **`EtsNowPlaying-2.0.1-windows.zip`** from the [release](https://github.com/KoJesko/EtsNowPlaying/releases/tag/v2.0.1)
    and unzip it.
    Put **`EtsNowPlaying.dll`** into the game's `plugins` folder (create it if it doesn't exist):
 

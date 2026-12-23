@@ -1637,6 +1637,9 @@ bool ScreenDrawHidden(ID3D11DeviceContext* ctx, UINT start, INT base) {
         }
     }
     if (!hidden) g_carplayDrawn = true;
+    // A display whose position cannot be read (the RAM 1500's centre screen) has a target too: without it PageDetect
+    // never saw its blank page and the Infotainment button never changed the page.
+    if (!hidden && !ql.ok) g_carplayRt = g_curRt;
     if (!hidden && ql.ok && d.px1 > d.px0) {  // the CarPlay display: overlays drawn after it inside this rectangle go
         g_carplayRectOk = true;
         g_carplayDrawn = true;
@@ -1771,6 +1774,9 @@ void STDMETHODCALLTYPE HookOMSetRT(ID3D11DeviceContext* ctx, UINT n, ID3D11Rende
 // picture): pressed since (or just before) the blank began, the way back is not a page change. Without this every
 // second F11 press stepped the page on the FH and the Actros.
 ULONGLONG g_f11Tick = 0;  // last Ctrl+Shift+F11 press (Present thread)
+// A display with a render target of its own may not have it bound at all while it is blank. Then the button itself tells:
+// pressed within the last second, and the game still renders its map (it does not in the big map or outside the cab).
+ULONGLONG g_infotainmentTick = 0;  // last Infotainment press read from the device (Present thread)
 void PageDetect() {
     static int state = 0;  // 0 shown, 1 maybe blank, 2 blank
     static ULONGLONG since = 0;
@@ -1782,7 +1788,9 @@ void PageDetect() {
         return;
     }
     const bool shownNow = g_phoneOnly.load(std::memory_order_relaxed) ? g_displayDrawn : g_carplayDrawn;
-    const bool blankNow = g_dashBound && !shownNow;
+    const bool pressed = g_infotainmentTick != 0 && now - g_infotainmentTick < 1000 &&
+                         now - g_rtTick.load(std::memory_order_relaxed) < 300;
+    const bool blankNow = (g_dashBound || pressed) && !shownNow;
     if (shownNow) {
         if (state == 2 && g_f11Tick != 0 && g_f11Tick + 500 >= since) {
             Logf("TAKEOVER page detect: the display was blank after Ctrl+Shift+F11, not the Infotainment button: page stays %d",
@@ -2433,6 +2441,7 @@ void OnFrame(IDXGISwapChain* sc) {
                 g_f11Tick = GetTickCount64();
                 GpsCycleDisplays();
             } else {
+                g_infotainmentTick = GetTickCount64();
                 Logf("TAKEOVER Infotainment button pressed (the page follows the screen: page detection)");
             }
         }
