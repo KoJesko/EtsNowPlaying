@@ -488,6 +488,12 @@ def find_game():
     libs = [os.path.join(home, p) for p in (".local/share/Steam", ".steam/steam", ".var/app/com.valvesoftware.Steam/.local/share/Steam")]
     if os.name == "nt":
         libs = [r"C:\Program Files (x86)\Steam", r"C:\Program Files\Steam"]
+        try:  # Steam installed elsewhere: its own record of where it is
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as k:
+                libs.insert(0, os.path.normpath(winreg.QueryValueEx(k, "SteamPath")[0]))
+        except OSError:
+            pass
     for lib in list(libs):
         vdf = os.path.join(lib, "steamapps", "libraryfolders.vdf")
         if os.path.isfile(vdf):
@@ -499,9 +505,31 @@ def find_game():
     return None
 
 
+def windows_documents():
+    """The Documents folder the game uses: the shell's, which may be moved (OneDrive, another drive)."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class GUID(ctypes.Structure):
+            _fields_ = [("d1", wintypes.DWORD), ("d2", wintypes.WORD), ("d3", wintypes.WORD), ("d4", ctypes.c_ubyte * 8)]
+
+        # FOLDERID_Documents {FDD39AD0-238F-46AF-ADB4-6C85480369C7}
+        fid = GUID(0xFDD39AD0, 0x238F, 0x46AF, (ctypes.c_ubyte * 8)(0xAD, 0xB4, 0x6C, 0x85, 0x48, 0x03, 0x69, 0xC7))
+        path = ctypes.c_wchar_p()
+        if ctypes.windll.shell32.SHGetKnownFolderPath(ctypes.byref(fid), 0, None, ctypes.byref(path)) == 0:
+            try:
+                return path.value
+            finally:
+                ctypes.windll.ole32.CoTaskMemFree(path)
+    except (OSError, AttributeError):
+        pass
+    return os.path.join(os.path.expanduser("~"), "Documents")
+
+
 def find_mod_dir(game_dir):
     if os.name == "nt":
-        return os.path.join(os.path.expanduser("~"), "Documents", "American Truck Simulator", "mod")
+        return os.path.join(windows_documents(), "American Truck Simulator", "mod")
     # Proton: the Documents folder of the game's own prefix, in the Steam library the game is in
     steamapps = os.path.dirname(os.path.dirname(os.path.abspath(game_dir)))
     return os.path.join(steamapps, "compatdata", ATS_APPID, "pfx", "drive_c", "users", "steamuser", "Documents",

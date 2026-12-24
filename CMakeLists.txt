@@ -15,6 +15,7 @@ target_include_directories(minhook PUBLIC third_party/minhook/include)
 
 # Windows builds read the Windows media controls (media.cpp, WinRT). The Linux/Proton build (mingw / llvm-mingw)
 # asks the native helper coach-mpris-bridge (shared with CoachNowPlaying) instead (KoJesko/ets2-local-radio, linux/bridge/), because Wine has no media controls.
+# Both link the bridge client (media_bridge.cpp): the Windows build asks the bridge too when one runs, SMTC otherwise.
 if(MSVC)
     set(ETSNP_MEDIA_SOURCE src/media.cpp)
 else()
@@ -33,6 +34,7 @@ add_library(EtsNowPlaying SHARED
     src/extra_sources.cpp
     src/station_db.cpp
     ${ETSNP_MEDIA_SOURCE}
+    src/media_bridge.cpp
     src/settings.cpp
     src/text_util.cpp
     src/untrusted.cpp
@@ -52,7 +54,7 @@ target_compile_definitions(EtsNowPlaying PRIVATE
 if(MSVC)
     target_compile_options(EtsNowPlaying PRIVATE /utf-8 /EHsc /permissive- /W3)
     target_link_libraries(EtsNowPlaying PRIVATE
-        minhook d3d11 dxgi d2d1 dwrite windowscodecs winhttp ws2_32 windowsapp shell32 ole32 gdi32 winmm dxguid)
+        minhook d3d11 dxgi d2d1 dwrite windowscodecs winhttp ws2_32 iphlpapi windowsapp shell32 ole32 gdi32 winmm dxguid)
 else()
     target_compile_options(EtsNowPlaying PRIVATE -finput-charset=UTF-8 -fexceptions -fms-extensions -Wall -Wno-unused-function)
     # Fully static runtime: the game folder has no libc++/libunwind/winpthread DLLs.

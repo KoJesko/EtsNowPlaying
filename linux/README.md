@@ -137,7 +137,7 @@ The INI is the same as on Windows, but inside the game's Proton prefix:
 
 (ATS: `compatdata/270880/…/Documents/American Truck Simulator/…`.)
 
-- `[media] app_filter=` is **empty** by default in this build (= any player). Put e.g. `spotify` there to show only
+- `[media] app_filter=` is **empty** by default (= any player). Put e.g. `spotify` there to show only
   Spotify. Local Radio is always shown.
 - Bridge port: `CNP_BRIDGE_PORT` (default 8332), set for both the game and the service.
 - Local Radio server: `LOCAL_RADIO_URL` (default `http://127.0.0.1:8330`).
@@ -157,8 +157,9 @@ cmake --build build-linux
 python3 tools/gen_roadtrip_mod.py --check     # build and validate the Road Trip screens without writing them
 ```
 
-The Windows (MSVC) build is unchanged: `build.bat` produces the version with the Windows media controls and
-`app_filter=spotify`.
+The Windows (MSVC) build, `build.bat`, reads the Windows media controls (any player by default, like here) and uses
+the same bridge when one runs on that PC and names a player (`src/media_bridge.cpp`); Local Radio in a browser tab gets its station and logo there without it.
+The music page and the map's now-playing bar show system media in both builds.
 
 ## Credits
 

@@ -100,7 +100,7 @@ screen (`gps_takeover=auto`).
 
 3. Optional, for the screens:
    - ETS2: subscribe to [[Trucks] Car Play](https://steamcommunity.com/sharedfiles/filedetails/?id=3839757500) and enable it.
-   - ATS Road Trip: with Python 3 installed, run this in the EtsNowPlaying folder, then enable
+   - ATS Road Trip: with [Python 3](https://www.python.org/downloads/windows/) installed (`winget install Python.Python.3.13`; the `python` that opens the Microsoft Store is not Python), run this in the EtsNowPlaying folder, then enable
      **EtsNowPlaying Road Trip screens** in the Mod Manager:
 
      ```bat
@@ -121,9 +121,10 @@ screen (`gps_takeover=auto`).
 
 | You want | Do this |
 |---|---|
-| **Spotify** | Just play something |
-| **Another player** | Change [`app_filter`](#settings) |
+| **Spotify or any other player** | Just play something (the one that plays wins) |
+| **Only one player** | Set [`app_filter`](#settings) to part of its name, e.g. `spotify` |
 | **Radio** | Switch on the radio in the game (radio on shows the radio, radio off your player) |
+| **[ETS2/ATS Local Radio](https://github.com/KoJesko/ets2-local-radio)** | Play it in the browser: it is always shown (whatever `app_filter` says), with the station's name and logo, and ⏮ ⏭ switch the station. The song needs `coach-mpris-bridge` (see [Local Radio and the bridge](#local-radio-and-the-bridge)) |
 | **Change the CarPlay page** | The **Infotainment Display Mode** key (bind it in Options → Controls) |
 | **Previous, play/pause, next** (without a CarPlay mod) | Click ⏮ ⏯ ⏭ on the screen; the mouse pointer must be visible (don't hold the right mouse button) |
 | **Seek** (without a CarPlay mod) | Click or drag on the progress bar |
@@ -133,6 +134,20 @@ CarPlay mod screens cannot be clicked in the game; there the buttons only show t
 
 Apple Music, Deezer, Tidal and Amazon Music are shown with their own names. Players are read through the Windows media
 controls (on Linux through MPRIS).
+
+## Local Radio and the bridge
+
+[ETS2/ATS Local Radio](https://github.com/KoJesko/ets2-local-radio) plays in the browser. On Windows the plugin finds its
+tab through the Windows media controls (by the page title "ETS2/ATS Local Radio"), asks Local Radio's server
+(`http://127.0.0.1:8330`, or `LOCAL_RADIO_URL`) for the station and its logo, and sends ⏮ ⏭ to it as next/previous
+station. That needs a Local Radio server with `/nowplaying/` and `/control/` (KoJesko's builds; the original server
+doesn't have them, then the tab shows as "ETS2/ATS Local Radio" and ⏮ ⏭ go to the browser).
+
+The song on a station, from the stream's titles or recognised with SongRec (Shazam) when the station sends none, comes
+from the helper `coach-mpris-bridge` (shared with CoachNowPlaying, in Local Radio's repository). If it runs on this PC
+(port 8332, or `CNP_BRIDGE_PORT`) and names a player, the plugin shows that player, like the Linux build does; `diag.log` then says
+`MEDIA showing coach-mpris-bridge's player`. While it has no player, or after it stops, the Windows media controls are shown (within a few
+seconds). `[media] bridge=0` never asks it.
 
 ## Settings
 
@@ -146,10 +161,11 @@ Documents\Euro Truck Simulator 2\EtsNowPlaying\EtsNowPlaying.ini
 |---|---|---|
 | `[screen] gps_takeover` | `auto` | Without a CarPlay mod: put the picture on the game's cab screen. `auto` = until a CarPlay screen loads, `1` = always, `0` = never |
 | `[screen] reverse_camera` | the 4 Road Trip cars | Without a CarPlay mod: vehicles (parts of the vehicle id, comma separated) that get the game's screen back in reverse for their backup camera. Others keep the picture |
-| `[screen] takeover_fullscreen` | the 4 Road Trip cars | Without a CarPlay mod: vehicles whose screen has a render texture of its own, as `id:WxH` (part of the vehicle id, then the size of the screen's UI, e.g. `ford.f150_23:1280x800`), comma separated. Their pages cover the whole screen, the vehicle's own interface included: the music and trip pages, and the map page as the game's map filling the screen with the now-playing bar (or a small clock) and the speed limit on top (needs `d3dcompiler_47.dll`, which Proton ships; without it the map page keeps the interface). The backup camera keeps it. Empty = off |
+| `[screen] takeover_fullscreen` | the 4 Road Trip cars | Without a CarPlay mod: vehicles whose screen has a render texture of its own, as `id:WxH` (part of the vehicle id, then the size of the screen's UI, e.g. `ford.f150_23:1280x800`), comma separated. Their pages cover the whole screen, the vehicle's own interface included: the music and trip pages, and the map page as the game's map filling the screen with the now-playing bar (or a small clock) and the speed limit on top (needs `d3dcompiler_47.dll`, which Windows 10/11 has in System32 and Proton ships; without it the map page keeps the interface). The backup camera keeps it. Empty = off |
 | `[screen] auto_fit` | `1` | Without a CarPlay mod: fit the picture to each vehicle's display. `0` = off |
 | `[screen] flip_vertical` | `0` | Set `1` if the picture is upside down (1.x's old `1` is reset once on upgrade) |
-| `[media] app_filter` | `spotify` | Only show this app (part of its name). Empty = any player |
+| `[media] app_filter` | empty (any player) | Only show this app (part of its name). Empty = any player |
+| `[media] bridge` | `1` | Not in the file by default. Windows: ask `coach-mpris-bridge` when it runs on this PC (Local Radio songs), the Windows media controls otherwise. `0` = only the Windows media controls |
 | `[radio] cover_lookup` | `1` | Look up song covers and station logos online. `0` = off |
 | `[radio] cover_mode` | `cover` | `cover` = song covers, or the station logo when none is found. `logo` = always the station logo |
 | `[radio] extra_sources` | `1` | Use the optional file `EtsNowPlaying.sources.ini`. `0` = never |
@@ -214,7 +230,8 @@ by Baldywaldy09 (no code taken).
 ## Privacy Policy & Terms of Use
 
 **Privacy.** EtsNowPlaying has no accounts, no analytics and no telemetry of its own. It reads what is playing from the
-game's radio stream and the Windows media controls (Linux: the local MPRIS bridge) on your PC. For covers, logos and
+game's radio stream and the Windows media controls (Linux: the local MPRIS bridge) on your PC, and, only on your PC
+(127.0.0.1), Local Radio's server and `coach-mpris-bridge` when they run. For covers, logos and
 extra song sources it makes these web requests:
 
 | Purpose | Sent to | What is sent | Switch off |

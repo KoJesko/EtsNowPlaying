@@ -1,14 +1,10 @@
 #pragma once
 
-// Windows: Spotify by default (the Windows media controls list every app). Linux/Proton build: any player, i.e.
-// whatever the system plays (Local Radio in the browser, Spotify, ...), see media_mpris.cpp.
-#ifdef _MSC_VER
-#define ETSNP_DEFAULT_APP_FILTER "spotify"
-#define ETSNP_DEFAULT_APP_FILTER_W L"spotify"
-#else
+// Both builds: any player by default, i.e. whatever the system plays (Spotify, Music Assistant, Local Radio in the
+// browser, ...): the Windows media controls (media.cpp) or coach-mpris-bridge (media_mpris.cpp). The Windows build
+// used to default to "spotify"; an INI that has that value keeps it.
 #define ETSNP_DEFAULT_APP_FILTER ""
 #define ETSNP_DEFAULT_APP_FILTER_W L""
-#endif
 #include "common.h"
 
 namespace ep {
@@ -17,6 +13,7 @@ namespace ep {
 struct Settings {
     bool flipVertical = false;      // [screen] flip_vertical: the game samples the screen texture upside down
     std::string appFilter = ETSNP_DEFAULT_APP_FILTER;  // [media] app_filter: only show media from apps containing this text ("" = any)
+    bool mediaBridge = true;        // [media] bridge (Windows build): 0 = never ask coach-mpris-bridge, only the Windows media controls
     bool coverLookup = true;        // [radio] cover_lookup: look up song covers for radio titles on iTunes
     bool logoOnly = false;          // [radio] cover_mode=logo: always the station logo (or your own picture), never a song cover
     int radioStaleMs = 2500;        // [radio] pause_after_ms: no stream data for this long = radio paused
